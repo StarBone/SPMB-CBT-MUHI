@@ -1,0 +1,58 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.env.local
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Basis data lokal — JANGAN pernah diunggah
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+
+# Berkas unggahan peserta — data pribadi, jangan masuk git
+/storage/app/public/berkas
+/storage/app/public/uploads
+/storage/app/public/bkk
+/storage/app/private
+
+# Cache & kompilasi view
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+!/storage/framework/.gitignore
+
+# Arsip & cadangan
+*.zip
+*.tar.gz
+/backup
+
+# Sisa screenshot / berkas kerja — jangan ikut repo
+/img_*.png
+/9_tmp.png
+/public/9_tmp.png
+
+# Berkas sementara
+_msg.txt
+_uji*.sh
+_commit_msg.txt
