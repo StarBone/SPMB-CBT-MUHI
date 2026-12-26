@@ -38,7 +38,7 @@
                     . \App\Http\Controllers\CbtController::pesanJadwal($belum['a']),
             'label' => $bolehBuka ? 'Lanjut kerjakan' : 'Lihat jadwal CBT',
             'url'   => $bolehBuka
-                ? route('asesmen.' . $belum['a']->kode)
+                ? $belum['a']->urlKerjakan()
                 : route('cbt.masuk'),
             'tone'  => $bolehBuka ? 'teal' : 'warning',
         ];
@@ -152,7 +152,7 @@
                                 // dikerjakan TIDAK lagi menjadi tautan ujian —
                                 // peserta diarahkan ke halaman jadwal.
                                 $terkunci = ! $a->sedangDibuka();
-                                $url = $terkunci ? route('cbt.masuk') : route('asesmen.' . $a->kode);
+                                $url = $terkunci ? route('cbt.masuk') : $a->urlKerjakan();
                                 $state = $r['selesai'] ? 'selesai' : ($terkunci ? 'terkunci' : ($r['jalan'] ? 'jalan' : 'belum'));
                             @endphp
                             <a href="{{ $url }}" class="asesmen-item asesmen-item--{{ $state }}">

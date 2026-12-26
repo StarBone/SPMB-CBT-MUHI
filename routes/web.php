@@ -128,6 +128,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/asesmen/minat-bakat', [AsesmenController::class, 'minat'])->name('asesmen.minat');
     Route::get('/asesmen/{kode}/ditutup', [AsesmenController::class, 'ditutup'])->name('asesmen.ditutup');
     Route::get('/asesmen/hasil', [AsesmenController::class, 'hasil'])->name('asesmen.hasil');
+    Route::get('/asesmen/{kode}', [AsesmenController::class, 'mulai'])->name('asesmen.mulai');
     Route::post('/asesmen/{kode}/simpan', [AsesmenController::class, 'simpan'])->name('asesmen.simpan');
     Route::post('/asesmen/{kode}/selesai', [AsesmenController::class, 'selesai'])->name('asesmen.selesai');
 });
@@ -198,6 +199,8 @@ Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->
 
     // Bank soal — panitia mengelola soal CBT secara manual
     Route::get('bank-soal', [BankSoalController::class, 'index'])->name('bank-soal.index');
+    Route::get('bank-soal/tambah', [BankSoalController::class, 'createAsesmen'])->name('bank-soal.create-asesmen');
+    Route::post('bank-soal', [BankSoalController::class, 'storeAsesmen'])->name('bank-soal.store-asesmen');
 
     // Sakelar jadwal CBT: buka/tutup akses ujian
     Route::post('bank-soal/{asesmen}/buka', [BankSoalController::class, 'buka'])
@@ -216,6 +219,7 @@ Route::middleware(['auth', 'admin.spmb'])->prefix('panel-spmb')->name('spmb.')->
     Route::post('bank-soal/{asesmen}/soal', [BankSoalController::class, 'store'])->name('bank-soal.store');
     Route::get('bank-soal/{asesmen}/soal/{soal}/edit', [BankSoalController::class, 'editSoal'])->name('bank-soal.edit-soal');
     Route::put('bank-soal/{asesmen}/soal/{soal}', [BankSoalController::class, 'updateSoal'])->name('bank-soal.update-soal');
+    Route::delete('bank-soal/{asesmen}/soal/{soal}/gambar', [BankSoalController::class, 'hapusGambar'])->name('bank-soal.hapus-gambar');
     Route::post('bank-soal/{asesmen}/soal/{soal}/aktif', [BankSoalController::class, 'toggle'])->name('bank-soal.toggle');
     Route::get('bank-soal/{asesmen}/soal/{soal}/dipakai', [BankSoalController::class, 'dipakai'])->name('bank-soal.dipakai');
     Route::delete('bank-soal/{asesmen}/soal/{soal}', [BankSoalController::class, 'destroy'])->name('bank-soal.destroy');

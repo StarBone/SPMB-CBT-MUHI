@@ -63,6 +63,13 @@
                     <span class="exam-card__of">/ {{ $soal->count() }}</span>
                 </div>
 
+                @if ($q->gambarUrl())
+                    <div style="text-align:center;margin:var(--s4) 0;">
+                        <img src="{{ $q->gambarUrl() }}" alt="Gambar soal {{ $pos }}"
+                             style="max-width:300px;width:100%;height:auto;border-radius:var(--r-md);display:inline-block;">
+                    </div>
+                @endif
+
                 <h1 class="exam-question">{{ $q->teks }}</h1>
 
                 <form class="exam-options" id="examForm" data-qid="{{ $q->id }}"

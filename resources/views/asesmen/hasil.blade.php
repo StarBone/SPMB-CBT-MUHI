@@ -38,13 +38,11 @@
                     @if (! $att)
                         <div class="skor-card__empty">
                             <span class="badge badge--info">Belum dikerjakan</span>
-                            @if (\Illuminate\Support\Facades\Route::has('asesmen.' . $a->kode))
-                                {{-- Tautan ujian hanya aktif saat jadwal dibuka. --}}
-                                <a href="{{ $a->sedangDibuka() ? route('asesmen.' . $a->kode) : route('cbt.masuk') }}"
-                                   class="btn {{ $a->sedangDibuka() ? 'btn--teal' : 'btn--outline-soft' }} btn--sm mt-3">
-                                    {{ $a->sedangDibuka() ? 'Kerjakan' : 'Lihat jadwal' }}
-                                </a>
-                            @endif
+                            {{-- Tautan ujian hanya aktif saat jadwal dibuka. --}}
+                            <a href="{{ $a->sedangDibuka() ? $a->urlKerjakan() : route('cbt.masuk') }}"
+                               class="btn {{ $a->sedangDibuka() ? 'btn--teal' : 'btn--outline-soft' }} btn--sm mt-3">
+                                {{ $a->sedangDibuka() ? 'Kerjakan' : 'Lihat jadwal' }}
+                            </a>
                         </div>
                     @elseif ($a->is_skala)
                         <div style="margin:var(--s3) 0;">
@@ -156,16 +154,14 @@
             <div class="next-box__actions">
                 @if ($sisaA->count())
                     @foreach ($sisaA as $sa)
-                        @if (\Illuminate\Support\Facades\Route::has('asesmen.' . $sa->kode))
-                            <a href="{{ $sa->sedangDibuka() ? route('asesmen.' . $sa->kode) : route('cbt.masuk') }}"
-                               class="btn {{ $sa->sedangDibuka() ? 'btn--teal' : 'btn--outline-soft' }} btn--sm">
-                                @if ($sa->sedangDibuka())
-                                    Kerjakan {{ $sa->nama }} &rarr;
-                                @else
-                                    {{ $sa->nama }} — lihat jadwal
-                                @endif
-                            </a>
-                        @endif
+                        <a href="{{ $sa->sedangDibuka() ? $sa->urlKerjakan() : route('cbt.masuk') }}"
+                           class="btn {{ $sa->sedangDibuka() ? 'btn--teal' : 'btn--outline-soft' }} btn--sm">
+                            @if ($sa->sedangDibuka())
+                                Kerjakan {{ $sa->nama }} &rarr;
+                            @else
+                                {{ $sa->nama }} — lihat jadwal
+                            @endif
+                        </a>
                     @endforeach
                 @else
                     <a href="{{ route('peserta.hasil') }}" class="btn btn--teal btn--sm">

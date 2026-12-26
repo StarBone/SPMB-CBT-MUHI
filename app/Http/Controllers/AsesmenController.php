@@ -132,6 +132,7 @@ class AsesmenController extends Controller
 
     public function cbt(Request $request)   { return $this->halaman($request, 'cbt'); }
     public function minat(Request $request) { return $this->halaman($request, 'minat'); }
+    public function mulai(Request $request, string $kode) { return $this->halaman($request, $kode); }
 
     /**
      * Halaman "akses ditutup" — tujuan pengalihan saat panitia mematikan

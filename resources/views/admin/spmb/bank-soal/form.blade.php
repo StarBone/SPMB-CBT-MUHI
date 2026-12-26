@@ -18,6 +18,7 @@
 @endif
 
 <form method="POST"
+      enctype="multipart/form-data"
       action="{{ $isEdit
             ? route('spmb.bank-soal.update-soal', [$asesmen, $soal])
             : route('spmb.bank-soal.store', $asesmen) }}">
@@ -42,10 +43,30 @@
                 @error('teks') <div class="field__error">{{ $message }}</div> @enderror
             </div>
         </div>
+
+        <div class="field" style="margin-top:12px;margin-bottom:0;">
+            <label class="field__label" for="gambar">Gambar Soal (opsional)</label>
+            @if ($soal->gambarUrl())
+                <div style="margin-bottom:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                    <img src="{{ $soal->gambarUrl() }}" alt="Preview gambar soal"
+                         style="width:120px;height:120px;object-fit:contain;border:1px solid #e5e7eb;border-radius:8px;padding:4px;background:#fff;">
+                    @if ($isEdit)
+                        <button type="submit" form="formHapusGambar"
+                                class="btn btn--sm btn--danger-soft"
+                                onclick="return confirm('Hapus gambar soal ini?')">
+                            Hapus Gambar
+                        </button>
+                    @endif
+                </div>
+            @endif
+            <input class="input" type="file" id="gambar" name="gambar" accept="image/png,image/jpeg,image/webp">
+            <small style="color:#777;">Format JPG, PNG, atau WEBP maksimal 2 MB (mis. kartu Ishihara untuk tes buta warna).</small>
+            @error('gambar') <div class="field__error">{{ $message }}</div> @enderror
+        </div>
     </div>
 
     {{-- Pilihan jawaban --}}
-    <div class="card" x-data>
+    <div class="card" style="margin-top:16px;" x-data>
         <h3 class="card__title" style="margin-bottom:4px;">Pilihan Jawaban</h3>
         <p style="color:#666;font-size:.87rem;margin:0 0 14px;">
             @if ($asesmen->jenis === 'skala')
@@ -105,7 +126,7 @@
         @error('jawaban') <div class="field__error">{{ $message }}</div> @enderror
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-top:16px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div class="field">
                 <label class="field__label" for="dimensi">
@@ -128,12 +149,21 @@
         </div>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
         <button class="btn btn--primary" type="submit">
             {{ $isEdit ? 'Simpan Perubahan' : 'Tambah Soal' }}
         </button>
         <a class="btn btn--ghost" href="{{ route('spmb.bank-soal.soal', $asesmen) }}">Batal</a>
     </div>
 </form>
+
+@if ($isEdit && $soal->gambarUrl())
+    <form id="formHapusGambar" method="POST"
+          action="{{ route('spmb.bank-soal.hapus-gambar', [$asesmen, $soal]) }}"
+          style="display:none;">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
 
 @endsection

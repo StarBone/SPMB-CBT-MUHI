@@ -19,17 +19,16 @@
         <p class="jadwal-admin__desc">
             @if ($asesmen->sedangDibuka())
                 CBT sedang berlangsung — peserta bisa mengisi identitas dan langsung
-                mengerjakan. Matikan sakelar begitu tes selesai.
+                mengerjakan. Tekan tombol tutup begitu tes selesai.
             @else
-                CBT sedang ditutup. Halaman /cbt hanya menampilkan "CBT sedang ditutup"
-                sampai sakelar dinyalakan lagi.
+                CBT sedang ditutup. Tekan tombol buka untuk membuka CBT
             @endif
         </p>
     </div>
 
     <form method="POST" action="{{ route('spmb.bank-soal.buka', $asesmen) }}" class="jadwal-admin__action">
         @csrf
-        <button type="submit" class="btn {{ $asesmen->sedangDibuka() ? 'btn--danger-soft' : 'btn--teal' }} btn--block">
+        <button type="submit" class="btn {{ $asesmen->sedangDibuka() ? 'btn--danger-soft' : 'btn--primary' }} btn--block">
             {{ $asesmen->sedangDibuka() ? 'Tutup akses tes' : 'Buka akses tes' }}
         </button>
     </form>

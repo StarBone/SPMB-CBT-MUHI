@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\Question;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -34,6 +35,71 @@ class BankSoalController extends Controller
             ->get();
 
         return view('admin.spmb.bank-soal.index', compact('asesmens'));
+    }
+
+    /** Form tambah asesmen baru. */
+    public function createAsesmen()
+    {
+        return view('admin.spmb.bank-soal.tambah-asesmen');
+    }
+
+    /** Simpan asesmen baru. */
+    public function storeAsesmen(Request $request)
+    {
+        $data = $request->validate([
+            'nama'          => ['required', 'string', 'max:120'],
+            'kode'          => ['nullable', 'string', 'max:30', 'alpha_dash', 'unique:assessments,kode'],
+            'deskripsi'     => ['nullable', 'string', 'max:500'],
+            'jenis'         => ['required', Rule::in(['cbt', 'skala'])],
+            'durasi_menit'  => ['required', 'integer', 'min:1', 'max:600'],
+            'jumlah_tampil' => ['required', 'integer', 'min:0', 'max:500'],
+            'acak_soal'     => ['nullable', 'boolean'],
+            'acak_opsi'     => ['nullable', 'boolean'],
+            'aktif'         => ['nullable', 'boolean'],
+            'dibuka'        => ['nullable', 'boolean'],
+            'mulai_at'      => ['nullable', 'date'],
+            'selesai_at'    => ['nullable', 'date', 'after:mulai_at'],
+        ], [
+            'kode.alpha_dash'  => 'Kode hanya boleh berisi huruf, angka, tanda hubung (-), atau garis bawah (_).',
+            'kode.unique'      => 'Kode asesmen sudah dipakai.',
+            'selesai_at.after' => 'Waktu tutup harus setelah waktu buka.',
+        ], [
+            'durasi_menit'  => 'durasi',
+            'jumlah_tampil' => 'jumlah soal ditampilkan',
+            'mulai_at'      => 'waktu buka',
+            'selesai_at'    => 'waktu tutup',
+        ]);
+
+        $kode = trim((string) ($data['kode'] ?? ''));
+        if ($kode === '') {
+            $base = \Illuminate\Support\Str::slug($data['nama'], '-');
+            $base = $base !== '' ? substr($base, 0, 24) : 'asesmen';
+            $kode = $base;
+            $i = 2;
+            while (Assessment::where('kode', $kode)->exists()) {
+                $kode = substr($base, 0, 24) . '-' . $i++;
+            }
+        }
+
+        $asesmen = Assessment::create([
+            'kode'          => strtolower($kode),
+            'nama'          => $data['nama'],
+            'deskripsi'     => $data['deskripsi'] ?? null,
+            'jenis'         => $data['jenis'],
+            'durasi_menit'  => $data['durasi_menit'],
+            'jumlah_tampil' => $data['jumlah_tampil'],
+            'acak_soal'     => $request->boolean('acak_soal'),
+            'acak_opsi'     => $request->boolean('acak_opsi'),
+            'urutan'        => ((int) Assessment::max('urutan')) + 1,
+            'aktif'         => $request->boolean('aktif'),
+            'dibuka'        => $request->boolean('dibuka'),
+            'mulai_at'      => $data['mulai_at'] ?? null,
+            'selesai_at'    => $data['selesai_at'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('spmb.bank-soal.soal', $asesmen)
+            ->with('sukses', "Asesmen \"{$asesmen->nama}\" berhasil ditambahkan. Silakan tambahkan soalnya.");
     }
 
     /** Form pengaturan satu asesmen. */
@@ -153,6 +219,10 @@ class BankSoalController extends Controller
     {
         $data = $this->validasiSoal($request, $asesmen);
 
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('soal', 'public');
+        }
+
         $asesmen->questions()->create($data);
 
         return redirect()
@@ -177,11 +247,35 @@ class BankSoalController extends Controller
     {
         abort_unless($soal->assessment_id === $asesmen->id, 404);
 
-        $soal->update($this->validasiSoal($request, $asesmen, $soal->id));
+        $data = $this->validasiSoal($request, $asesmen, $soal->id);
+
+        if ($request->hasFile('gambar')) {
+            if ($soal->gambar && ! str_starts_with($soal->gambar, 'images/')) {
+                Storage::disk('public')->delete($soal->gambar);
+            }
+            $data['gambar'] = $request->file('gambar')->store('soal', 'public');
+        }
+
+        $soal->update($data);
 
         return redirect()
             ->route('spmb.bank-soal.soal', $asesmen)
             ->with('sukses', "Soal nomor {$soal->no} diperbarui.");
+    }
+
+    /** Hapus file gambar pada soal secara langsung. */
+    public function hapusGambar(Assessment $asesmen, Question $soal)
+    {
+        abort_unless($soal->assessment_id === $asesmen->id, 404);
+
+        if ($soal->gambar) {
+            if (! str_starts_with($soal->gambar, 'images/')) {
+                Storage::disk('public')->delete($soal->gambar);
+            }
+            $soal->update(['gambar' => null]);
+        }
+
+        return back()->with('sukses', "Gambar soal nomor {$soal->no} dihapus.");
     }
 
     /** Aktifkan / nonaktifkan soal tanpa menghapus. */
@@ -239,8 +333,9 @@ class BankSoalController extends Controller
                     ->where('assessment_id', $asesmen->id)
                     ->ignore($abaikanId),
             ],
-            'teks'  => ['required', 'string', 'max:2000'],
-            'aktif' => ['nullable', 'boolean'],
+            'teks'   => ['required', 'string', 'max:2000'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'aktif'  => ['nullable', 'boolean'],
         ];
 
         if ($asesmen->jenis === 'skala') {

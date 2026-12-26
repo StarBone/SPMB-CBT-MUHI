@@ -81,6 +81,16 @@ class Assessment extends Model
         return static::where('kode', $kode)->firstOrFail();
     }
 
+    /** URL halaman ujian untuk asesmen ini (mendukung asesmen dinamis). */
+    public function urlKerjakan(): string
+    {
+        if (\Illuminate\Support\Facades\Route::has('asesmen.' . $this->kode)) {
+            return route('asesmen.' . $this->kode);
+        }
+
+        return route('asesmen.mulai', $this->kode);
+    }
+
     public function getIsSkalaAttribute(): bool
     {
         return $this->jenis === 'skala';

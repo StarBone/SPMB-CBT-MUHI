@@ -3414,10 +3414,11 @@ input[type="file"].input {
 
 /* Bar chart sederhana */
 .bar-chart { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s3); }
-.bar-row { display: grid; grid-template-columns: 52px 1fr auto; gap: var(--s3); align-items: center; }
+.bar-row { display: grid; grid-template-columns: 116px 1fr auto; gap: var(--s3); align-items: center; }
 .bar-row__label {
     font-size: 11.5px; font-weight: 800; letter-spacing: .05em;
     color: var(--ink-deep); text-transform: uppercase;
+    white-space: nowrap;
 }
 .bar-row__track { height: 9px; background: var(--surface-2); border-radius: var(--r-full); overflow: hidden; }
 .bar-row__fill { display: block; height: 100%; border-radius: var(--r-full); }

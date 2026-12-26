@@ -27,8 +27,11 @@
 </div>
 
 <div class="card">
-    <div class="card__head">
+    <div class="card__head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem;">
         <h2 class="card__title">Daftar Asesmen</h2>
+        <a class="btn btn--primary btn--sm" href="{{ route('spmb.bank-soal.create-asesmen') }}">
+            + Tambah Asesmen
+        </a>
     </div>
 
     <div style="overflow-x:auto;">
@@ -74,7 +77,7 @@
                             <form method="POST" style="display:inline;"
                                   action="{{ route('spmb.bank-soal.buka', $a) }}">
                                 @csrf
-                                <button class="btn btn--sm {{ $a->sedangDibuka() ? 'btn--danger-soft' : 'btn--teal' }}"
+                                <button class="btn btn--sm {{ $a->sedangDibuka() ? 'btn--danger-soft' : 'btn--primary' }}"
                                         type="submit">
                                     {{ $a->sedangDibuka() ? 'Tutup' : 'Buka' }}
                                 </button>
